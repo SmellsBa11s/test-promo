@@ -1,3 +1,5 @@
 Django>=5.2
+openpyxl>=3.1
 pydantic>=2.0
 pydantic-settings>=2.0
+structlog>=25.0

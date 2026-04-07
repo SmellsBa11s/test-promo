@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "src.mailing.apps.MailingConfig",
     "src.orders.apps.OrdersConfig",
 ]
 

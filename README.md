@@ -1,13 +1,28 @@
 # test-promo
 
+В одном репозитории лежат **два независимых тестовых задания** (общий Django-проект, разные домены). Они **не связаны** по бизнес-логике и не требуют друг друга для проверки.
+
+## Задание 1 — заказы и промокоды
+
 Django-проект с API для создания заказов и применения промокодов.(для теста добавил csrf_exempt, чтобы руками через postman проверить)
 
-## Что внутри
-
-- Django 5
-- Логика заказов и промо в сервисном слое
+- Логика в сервисном слое: `src/service/impl/order_service.py`, вход: `src/service/service.py`
 - REST endpoint: `POST /api/orders/`
-- Тесты для схем, сервиса и API
+- Контракты и приложение: `src/orders/`
+
+## Задание 2 — импорт рассылок из XLSX
+
+- Логика: `src/service/impl/mailing_service.py`, вход: `service.mailing_service`
+- Модели и команда: `src/mailing/`
+- Команда: `python manage.py import_mailings path/to/file.xlsx`
+
+Колонки в первой строке файла: `external_id`, `user_id`, `email`, `subject`, `message`.  
+
+Пример файла: `examples/mailings_sample_5rows.xlsx` (в колонке `user_id` значения 1–5 для ручной проверки).
+
+После импорта команда печатает на английском: `Rows processed`, `Records created`, `Records skipped`, `Rows with errors`.
+
+---
 
 ## Запуск
 
@@ -21,7 +36,7 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-После запуска API будет доступен на `http://127.0.0.1:8000/api/orders/`.
+API заказов: `http://127.0.0.1:8000/api/orders/`.
 
 ## Проверки качества
 

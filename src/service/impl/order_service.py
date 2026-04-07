@@ -4,6 +4,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import F, Q
 from django.utils import timezone
 
+from src.logger import get_logger
 from src.orders.models import (
     Good,
     Order,
@@ -25,6 +26,8 @@ ZERO = Decimal("0")
 ONE = Decimal("1")
 MONEY_QUANT = Decimal("0.01")
 
+logger = get_logger().bind(module="order_service")
+
 
 def discount_to_str(rate: Decimal) -> str:
     if rate == ZERO:
@@ -42,6 +45,13 @@ class OrderService:
 
         requested_goods = self._merge_goods(data.goods)
         goods_map = self._get_goods_map(requested_goods)
+
+        logger.info(
+            "order_create_start",
+            user_id=data.user_id,
+            promo_requested=bool(data.promo_code),
+            line_count=len(requested_goods),
+        )
 
         with transaction.atomic():
             promo = self._get_promo(data.promo_code) if data.promo_code else None
@@ -68,6 +78,14 @@ class OrderService:
 
             if promo is not None:
                 self._register_redemption(user_id=user.pk, promo_id=promo.pk)
+
+        logger.info(
+            "order_created",
+            order_id=order.pk,
+            user_id=user.pk,
+            total=str(order_total),
+            promo_applied=order.promo_id is not None,
+        )
 
         return self._to_response(
             user.pk, order, items_payload, order_price, order_total, discount_str
